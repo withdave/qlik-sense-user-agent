@@ -12,15 +12,15 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Set up Node.js
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@v7
       with:
         node-version: '24'
 
     - name: Cache dependencies
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: ~/.npm
         key: npm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
@@ -37,7 +37,7 @@ jobs:
 
     - name: Check for existing release
       id: check_release
-      uses: actions/github-script@v7
+      uses: actions/github-script@v9
       env:
         VERSION: ${{ env.VERSION }}
       with:
@@ -78,7 +78,7 @@ jobs:
       run: zip -r user-agent-reporter.zip user-agent-reporter-ext
 
     - name: Upload release asset
-      uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+      uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
       with:
         files: ./user-agent-reporter.zip
         tag_name: v${{ env.VERSION }}
