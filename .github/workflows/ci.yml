@@ -1,0 +1,39 @@
+name: CI
+
+# Builds and packages the extension on every PR (including Dependabot's grouped updates),
+# so a dependency bump that breaks the build fails here instead of at release time.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Package Sense extension
+        run: npm run sense
+
+      - name: Check packaged files
+        run: |
+          for f in user-agent-reporter-ext/user-agent-reporter.qext \
+                   user-agent-reporter-ext/user-agent-reporter.js \
+                   user-agent-reporter-ext/dist/user-agent-reporter.js; do
+            test -s "$f" || { echo "Missing or empty: $f"; exit 1; }
+          done
